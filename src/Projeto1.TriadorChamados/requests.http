@@ -1,0 +1,20 @@
+@baseUrl = http://localhost:5037
+
+### Health check (verifica se Gemini:ApiKey está configurada)
+GET {{baseUrl}}/health
+
+### Analisar chamado (HTTP puro - Semana 1)
+POST {{baseUrl}}/api/tickets/analyze
+Content-Type: application/json
+
+{
+  "text": "Olá, estou tentando fechar o pagamento da assinatura desde ontem e o site retorna erro 500 toda vez que clico em confirmar. Preciso resolver isso urgente pois minha equipe ficou sem acesso!"
+}
+
+### Sugerir resposta em Streaming (IAsyncEnumerable<string> - Semana 1)
+POST {{baseUrl}}/api/tickets/suggest-stream
+Content-Type: application/json
+
+{
+  "text": "Olá, estou tentando fechar o pagamento da assinatura desde ontem e o site retorna erro 500 toda vez que clico em confirmar. Preciso resolver isso urgente pois minha equipe ficou sem acesso!"
+}

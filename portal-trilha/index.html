@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal da Trilha — Engenharia de IA Aplicada (.NET)</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-sidebar: #0f1626;
+      --bg-card: #141c2f;
+      --bg-card-hover: #1a243b;
+      --bg-elevated: #1e2942;
+      --bg-input: #0e1424;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --border: #243047;
+      --border-strong: #33425f;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-soft: rgba(56, 189, 248, 0.12);
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.12);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.12);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-lg: 18px;
+      --sidebar-w: 280px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-elevated: #eef2f7;
+      --bg-input: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: rgba(2, 132, 199, 0.1);
+      --accent: #7c3aed;
+      --accent-soft: rgba(124, 58, 237, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* Layout */
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #7c3aed);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.45);
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-progress {
+      margin: 14px 16px 6px;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 52px; height: 52px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg { width: 52px; height: 52px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--border); stroke-width: 5; }
+    .ring-fg {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s ease;
+    }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .sidebar-progress-text strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .sidebar-progress-text span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+    }
+
+    .nav-section {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 12px 10px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.87rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(56, 189, 248, 0.25);
+      font-weight: 600;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-item-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .nav-pill.done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.danger:hover {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.4);
+      background: var(--danger-soft);
+    }
+
+    /* Mobile topbar */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 35;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+    }
+
+    .main-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-top: 4px;
+      max-width: 680px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--bg-card-hover); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px -6px rgba(99, 102, 241, 0.6);
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Hero card */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(124, 58, 237, 0.14) 55%, var(--bg-card));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero h2 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.015em;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      max-width: 600px;
+    }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar.sm { height: 6px; }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.done {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    /* Module cards */
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .module-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .module-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .tag-blue { background: var(--primary-soft); color: var(--primary); }
+    .tag-purple { background: var(--accent-soft); color: var(--accent); }
+    .tag-green { background: var(--success-soft); color: var(--success); }
+    .tag-amber { background: var(--warning-soft); color: var(--warning); }
+    .tag-red { background: var(--danger-soft); color: var(--danger); }
+
+    .module-card h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .module-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .module-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .week-dot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .week-dot-card:hover {
+      border-color: var(--primary);
+      background: var(--bg-card-hover);
+    }
+
+    .week-dot-card.done {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: var(--success-soft);
+    }
+
+    .week-dot-card.progress {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--primary-soft);
+    }
+
+    .week-dot-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .week-dot-card.done .week-dot-num { color: var(--success); }
+    .week-dot-card.progress .week-dot-num { color: var(--primary); }
+
+    .week-dot-pct {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+
+    .week-dot-status {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* Week tabs */
+    .week-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .week-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .week-tab:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+    }
+
+    .week-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Card blocks */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Checklist items */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      transition: all 0.15s ease;
+    }
+
+    .check-item:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .check-item.checked {
+      background: var(--success-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .check-item input[type="checkbox"]:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .check-item input[type="checkbox"]:checked::after {
+      content: "✓";
+      color: #052e16;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .check-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      display: block;
+    }
+
+    .check-item.checked .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-desc {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .check-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ext-link:hover {
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--primary-hover);
+    }
+
+    /* Project card */
+    .project-box {
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      background: linear-gradient(180deg, rgba(167, 139, 250, 0.08), var(--bg-card));
+    }
+
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    /* Notes */
+    .notes-area {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .notes-area:focus { border-color: var(--primary); }
+
+    .notes-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Code review prompt box */
+    .prompt-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 10px 0 12px;
+      word-break: break-word;
+    }
+
+    /* Library filters */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .filter-select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .resource-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .resource-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .resource-card.done {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .resource-card h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .resource-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .resource-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Spiral steps */
+    .spiral-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .spiral-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .step-num {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Empty */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-bar { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .main-inner { padding: 20px 16px 48px; }
+      .modules-grid, .resources-grid, .spiral-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
+      <strong>Trilha IA &amp; RAG (.NET)</strong>
+    </div>
+    <span class="tag tag-blue" id="mobilePct">0%</span>
+  </div>
+  <div class="overlay" id="overlay"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <div class="brand-icon">IA</div>
+          <div>
+            <div class="brand-title">Engenharia de IA</div>
+            <div class="brand-sub">LLMs &amp; RAG em C# / .NET</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 60 60">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#a78bfa" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="30" cy="30" r="24"></circle>
+            <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="24"
+              stroke-dasharray="150.796" stroke-dashoffset="150.796"></circle>
+          </svg>
+          <div class="ring-label" id="ringPct">0%</div>
+        </div>
+        <div class="sidebar-progress-text">
+          <strong>Progresso Geral</strong>
+          <span id="sidebarCounts">0 de 0 concluídos</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="icon-btn" id="themeBtn" title="Alternar tema">🌙 Tema</button>
+        <button class="icon-btn" id="exportBtn" title="Exportar backup JSON">⬇ Backup</button>
+        <button class="icon-btn" id="importBtn" title="Importar backup JSON">⬆ Importar</button>
+        <button class="icon-btn danger" id="resetBtn" title="Zerar progresso">↺ Resetar</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" />
+    </aside>
+
+    <main class="main">
+      <div class="main-inner" id="viewRoot"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "trilha-ia-dotnet-portal-v1";
+
+    const MODULES = [
+      {
+        id: "m1",
+        num: 1,
+        title: "Fundamentos de LLMs e Engenharia de Prompt",
+        short: "Módulo 1: Fundamentos",
+        weeksLabel: "Semanas 1–2",
+        hours: "16–20h",
+        objective: "Entender como interagir com modelos de linguagem via código de forma previsível e controlada, sem cair na armadilha de tratar LLMs como caixas mágicas.",
+        project: {
+          title: "Projeto 1 — Triador Inteligente de Chamados",
+          stack: "ASP.NET Core Minimal API, Microsoft.Extensions.AI (ou SDK Gemini), System.Text.Json",
+          summary: "API que recebe relatos de suporte ou e-mails desestruturados e retorna um JSON rigorosamente validado, além de um endpoint de streaming.",
+          items: [
+            { id: "p1-1", text: "Expor POST /api/tickets/analyze recebendo texto livre do usuário" },
+            { id: "p1-2", text: "Enviar ao LLM usando System Prompt versionado em arquivo .txt ou .md externo" },
+            { id: "p1-3", text: "Retornar DTO C# tipado: Categoria (Bug, Dúvida, Financeiro, Outro), Urgencia (1–5), Resumo e Sentimento" },
+            { id: "p1-4", text: "Implementar endpoint secundário com Streaming (IAsyncEnumerable<string>) sugerindo resposta" },
+            { id: "p1-5", text: "Critério: zero falhas de parse JSON (uso obrigatório de Structured Outputs / JSON Schema)" },
+            { id: "p1-6", text: "Critério: chave de API protegida via User Secrets ou variáveis de ambiente" },
+            { id: "p1-7", text: "Critério: retry com backoff para HTTP 429 / erros de rede (Polly ou Resilience)" },
+            { id: "p1-8", text: "Critério: logs exibindo InputTokens e OutputTokens consumidos por requisição" }
+          ]
+        },
+        weeks: [
+          {
+            id: "w1",
+            num: 1,
+            title: "Setup .NET, Consumo de API e Prompts",
+            summary: "Arquitetura básica de LLMs (visão de engenharia), consumo de APIs com User Secrets, System Prompts, Few-Shot, CoT e Streaming.",
+            reviewFile: "docs/reviews/semana-01.md",
+            resources: [
+              { id: "r1-karpathy", type: "video", title: "Intro to Large Language Models (1h)", source: "Andrej Karpathy · YouTube", desc: "A melhor explicação visual de como um LLM funciona por baixo dos panos.", url: "https://www.youtube.com/watch?v=zjkBMFhNj_g" },
+              { id: "r1-dlai", type: "course", title: "ChatGPT Prompt Engineering for Developers", source: "DeepLearning.AI", desc: "Curto (~1h30), prático e direto ao ponto sobre refinamento iterativo via código.", url: "https://learn.deeplearning.ai/" },
+              { id: "r1-gemini", type: "docs", title: "Gemini API Docs", source: "Google AI for Developers", desc: "Referência oficial para streaming, janelas longas e Function Calling com camada gratuita.", url: "https://ai.google.dev/gemini-api/docs" },
+              { id: "r1-anthropic", type: "docs", title: "Prompt Engineering Overview & Tool Use", source: "Anthropic Docs", desc: "Guia didático para estruturar System Prompts, tags XML e chamadas de função.", url: "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" },
+              { id: "r1-guide", type: "article", title: "Prompt Engineering Guide", source: "promptingguide.ai", desc: "Consulta rápida para padrões como Few-Shot e Chain-of-Thought.", url: "https://www.promptingguide.ai/" }
+            ],
+            tasks: [
+              { id: "t1-1", text: "Instalar/validar .NET 8/9 SDK e criar chave gratuita no Google AI Studio" },
+              { id: "t1-2", text: "Entender tokens, context window, temperature, top_p e max_tokens" },
+              { id: "t1-3", text: "Criar Minimal API inicial e configurar chave com dotnet user-secrets" },
+              { id: "t1-4", text: "Externalizar System Prompt em arquivo .md/.txt versionado no Git" },
+              { id: "t1-5", text: "Implementar endpoint com Streaming (IAsyncEnumerable<string>) e CancellationToken" }
+            ],
+            reviews: [
+              "Onde estão armazenadas as chaves de API? Se clonar o repo agora, roda sem expor credenciais?",
+              "Por que você escolheu esse valor de temperature? O que mudaria em 0.0 vs 1.0?",
+              "O CancellationToken é propagado até o SDK do LLM no streaming para não pagar tokens à toa?"
+            ]
+          },
+          {
+            id: "w2",
+            num: 2,
+            title: "Structured Outputs, Resiliência e Entrega do Projeto 1",
+            summary: "JSON Schema estrito com System.Text.Json, Function Calling, tratamento de erros/rate limit e observação de consumo de tokens.",
+            reviewFile: "docs/reviews/semana-02.md",
+            resources: [
+              { id: "r2-openai-so", type: "docs", title: "Structured Outputs Guide", source: "OpenAI Platform Docs", desc: "Como forçar respostas em JSON Schema estrito sem depender de regex.", url: "https://platform.openai.com/docs/guides/structured-outputs" },
+              { id: "r2-msft", type: "course", title: "Generative AI for Beginners (Aulas 1–6)", source: "Microsoft · GitHub", desc: "Consolidar conceitos de tokens, temperatura, prompts e consumo de APIs.", url: "https://github.com/microsoft/generative-ai-for-beginners" },
+              { id: "r2-meai", type: "docs", title: "Microsoft.Extensions.AI Overview", source: "Microsoft Learn", desc: "Abstração oficial do ecossistema .NET para provedores de IA.", url: "https://learn.microsoft.com/en-us/dotnet/ai/ai-extensions" }
+            ],
+            tasks: [
+              { id: "t2-1", text: "Configurar Structured Outputs / JSON Schema no endpoint POST /api/tickets/analyze" },
+              { id: "t2-2", text: "Mapear saída para DTO fortemente tipado com System.Text.Json" },
+              { id: "t2-3", text: "Testar Function Calling (Tool Use) conectando o LLM a uma função C#" },
+              { id: "t2-4", text: "Adicionar política de retry com exponential backoff para HTTP 429 e 503" },
+              { id: "t2-5", text: "Registrar InputTokens e OutputTokens nos logs e estimar custo de 1.000 chamadas" }
+            ],
+            reviews: [
+              "O que acontece se o modelo cortar a resposta por max_tokens ou retornar campo inesperado?",
+              "Sua política de retry usa exponential backoff para HTTP 429/503?",
+              "Você sabe estimar quanto custam 1.000 requisições desse endpoint com base nos tokens logados?"
+            ]
+          }
+        ]
+      },
+      {
+        id: "m2",
+        num: 2,
+        title: "Embeddings e Bancos de Dados Vetoriais",
+        short: "Módulo 2: Busca Semântica",
+        weeksLabel: "Semanas 3–4",
+        hours: "16–20h",
+        objective: "Dominar a camada de recuperação (Retrieval) de forma isolada antes de acoplá-la a um LLM.",
+        project: {
+          title: "Projeto 2 — Motor de Busca Semântica",
+          stack: "PostgreSQL + pgvector (Docker) ou Qdrant.Client, UglyToad.PdfPig",
+          summary: "Serviço de ingestão de PDFs/Markdowns com chunking configurável, embeddings persistidos e busca semântica filtrada por metadados.",
+          items: [
+            { id: "p2-1", text: "Criar POST /api/documents/ingest lendo ao menos 5 arquivos PDF ou Markdown" },
+            { id: "p2-2", text: "Quebrar texto em chunks configuráveis (ex.: 500 chars, overlap 100) com metadados" },
+            { id: "p2-3", text: "Gerar embedding de cada chunk e persistir no banco vetorial" },
+            { id: "p2-4", text: "Expor GET /api/search?q=...&categoria=... retornando Top 5 trechos com score" },
+            { id: "p2-5", text: "Critério: ambiente sobe com um único comando docker-compose up" },
+            { id: "p2-6", text: "Critério: busca por sinônimos funciona corretamente" },
+            { id: "p2-7", text: "Critério: filtro por metadado ocorre no banco (antes/durante a busca vetorial)" },
+            { id: "p2-8", text: "Critério: reprocessar o mesmo arquivo não duplica chunks (idempotência)" }
+          ]
+        },
+        weeks: [
+          {
+            id: "w3",
+            num: 3,
+            title: "Extração, Chunking e Banco Vetorial",
+            summary: "Representação vetorial, similaridade de cosseno, extração limpa de PDFs, estratégias de chunking e setup do banco em Docker.",
+            reviewFile: "docs/reviews/semana-03.md",
+            resources: [
+              { id: "r3-dlai-pre", type: "course", title: "Preprocessing Unstructured Data for LLM Apps", source: "DeepLearning.AI", desc: "Focado em extrair texto limpo de PDFs, tabelas e HTML antes de vetorizar.", url: "https://www.deeplearning.ai/short-courses/preprocessing-unstructured-data-for-llm-applications/" },
+              { id: "r3-pinecone", type: "article", title: "Chunking Strategies for LLM Applications", source: "Pinecone Learn", desc: "Artigo clássico comparando chunking fixo, recursivo e semântico + papel do overlap.", url: "https://www.pinecone.io/learn/chunking-strategies/" },
+              { id: "r3-pgvector", type: "docs", title: "pgvector (GitHub Oficial)", source: "pgvector", desc: "Como adicionar busca vetorial direto no PostgreSQL com filtros relacionais.", url: "https://github.com/pgvector/pgvector" },
+              { id: "r3-qdrant", type: "docs", title: "Qdrant Concepts & Filtering", source: "Qdrant Docs", desc: "Explicação visual sobre HNSW e combinação de vetores com payload filtering.", url: "https://qdrant.tech/documentation/concepts/filtering/" }
+            ],
+            tasks: [
+              { id: "t3-1", text: "Instalar Docker Desktop e criar docker-compose.yml para pgvector ou Qdrant" },
+              { id: "t3-2", text: "Separar 5+ documentos técnicos (PDF ou Markdown) para teste" },
+              { id: "t3-3", text: "Implementar leitura limpa de arquivos com UglyToad.PdfPig (ou leitura nativa .md)" },
+              { id: "t3-4", text: "Inspecionar manualmente o texto extraído antes de gerar chunks" },
+              { id: "t3-5", text: "Implementar chunking configurável preservando metadados (arquivo, seção, categoria)" }
+            ],
+            reviews: [
+              "Você abriu o texto extraído dos PDFs para checar tabelas, cabeçalhos repetidos e quebras?",
+              "Por que escolheu esse tamanho de chunk e overlap? Como evitou cortar frases sem contexto?",
+              "Um dev novo consegue subir seu banco vetorial com um único docker-compose up?"
+            ]
+          },
+          {
+            id: "w4",
+            num: 4,
+            title: "Embeddings, Filtros e Entrega do Projeto 2",
+            summary: "Geração de embeddings via API, idempotência na indexação, busca aproximada (HNSW) e filtros por metadados.",
+            reviewFile: "docs/reviews/semana-04.md",
+            resources: [
+              { id: "r4-dlai-vdb", type: "course", title: "Vector Databases: from Embeddings to Applications", source: "DeepLearning.AI", desc: "Como vetores representam significado, busca aproximada (ANN) e consultas.", url: "https://learn.deeplearning.ai/courses/vector-databases-embeddings-applications/" },
+              { id: "r4-chroma", type: "docs", title: "ChromaDB Getting Started", source: "Chroma Docs", desc: "Alternativa leve para experimentos locais rápidos em memória.", url: "https://docs.trychroma.com/docs/overview/getting-started" },
+              { id: "r4-cookbook", type: "article", title: "Embedding Wikipedia Articles for Search", source: "OpenAI Cookbook", desc: "Fluxo completo de vetorização e busca semântica em código limpo.", url: "https://cookbook.openai.com/examples/embedding_wikipedia_articles_for_search" }
+            ],
+            tasks: [
+              { id: "t4-1", text: "Gerar embeddings via API e persistir no banco vetorial" },
+              { id: "t4-2", text: "Garantir idempotência ao chamar POST /api/documents/ingest duas vezes" },
+              { id: "t4-3", text: "Implementar GET /api/search?q=...&categoria=... com filtro no banco" },
+              { id: "t4-4", text: "Testar perguntas com sinônimos e analisar scores retornados" }
+            ],
+            reviews: [
+              "Chamar ingest duas vezes para o mesmo arquivo atualiza/ignora ou duplica chunks?",
+              "O filtro por categoria roda no banco vetorial ou em memória no C# com LINQ?",
+              "Qual pergunta com sinônimo trouxe score ruim e por que você acha que ocorreu?"
+            ]
+          }
+        ]
+      },
+      {
+        id: "m3",
+        num: 3,
+        title: "Arquitetura RAG na Prática",
+        short: "Módulo 3: RAG na Prática",
+        weeksLabel: "Semanas 5–7",
+        hours: "24–30h",
+        objective: "Unir recuperação e geração para responder perguntas sobre dados privados com precisão, citações reais e memória de conversa.",
+        project: {
+          title: "Projeto 3 — Assistente Técnico com RAG e Citação de Fontes",
+          stack: "Base do Projeto 2 + C# puro (Sem. 5) → Semantic Kernel (Sem. 6–7)",
+          summary: "Endpoint POST /api/chat com histórico por sessão, Query Rewriting, busca híbrida/reranking e citação obrigatória [Arquivo, Seção].",
+          items: [
+            { id: "p3-1", text: "Fase 1: POST /api/chat em C# puro injetando Top 5 chunks no prompt" },
+            { id: "p3-2", text: "Fase 2: Histórico por SessionId com Query Rewriting para múltiplos turnos" },
+            { id: "p3-3", text: "Fase 3: Busca híbrida (BM25/Full-Text + vetorial) ou Reranking" },
+            { id: "p3-4", text: "Critério: recusa educadamente quando não há evidência nos documentos" },
+            { id: "p3-5", text: "Critério: toda resposta traz a lista estruturada das fontes [Arquivo, Seção]" },
+            { id: "p3-6", text: "Critério: separação clara entre IngestionService, RetrievalService e GenerationService" }
+          ]
+        },
+        weeks: [
+          {
+            id: "w5",
+            num: 5,
+            title: "Primeiro RAG em C# Puro",
+            summary: "Pipeline clássico (Ingestão → Recuperação → Aumento de Contexto → Geração) sem frameworks, aterramento (grounding) e citações.",
+            reviewFile: "docs/reviews/semana-05.md",
+            resources: [
+              { id: "r5-llama", type: "docs", title: "LlamaIndex — High-Level Concepts & RAG", source: "LlamaIndex Docs", desc: "Ótimo para visualizar a separação entre ingestão, indexação e consulta.", url: "https://docs.llamaindex.ai/en/stable/getting_started/concepts/" },
+              { id: "r5-langchain", type: "docs", title: "Build a RAG App", source: "LangChain Docs", desc: "Referência do ecossistema para comparar após construir em C# puro.", url: "https://python.langchain.com/docs/tutorials/rag/" }
+            ],
+            tasks: [
+              { id: "t5-1", text: "Separar IngestionService, RetrievalService e GenerationService" },
+              { id: "t5-2", text: "Implementar prompt de aterramento proibindo conhecimento externo" },
+              { id: "t5-3", text: "Garantir recusa educada para perguntas fora da base" },
+              { id: "t5-4", text: "Retornar citações [Arquivo, Seção] vindas dos metadados reais" }
+            ],
+            reviews: [
+              "Daria para trocar o banco vetorial amanhã sem mexer no código que chama o LLM?",
+              "Se perguntar algo fora da base, o modelo recusa ou alucina?",
+              "Como o código garante que a citação [Arquivo, Seção] veio dos chunks recuperados?"
+            ]
+          },
+          {
+            id: "w6",
+            num: 6,
+            title: "Memória de Conversa e Semantic Kernel",
+            summary: "Gestão de sessão (SessionId), reescrita de perguntas de acompanhamento (Query Rewriting) e introdução ao Semantic Kernel.",
+            reviewFile: "docs/reviews/semana-06.md",
+            resources: [
+              { id: "r6-sk", type: "docs", title: "Semantic Kernel Documentation", source: "Microsoft Learn", desc: "Orquestração oficial recomendada para C# / .NET.", url: "https://learn.microsoft.com/en-us/semantic-kernel/overview/" },
+              { id: "r6-chatdata", type: "course", title: "LangChain: Chat with Your Data", source: "DeepLearning.AI", desc: "Padrões práticos para histórico de conversa e reescrita de perguntas.", url: "https://www.deeplearning.ai/short-courses/langchain-chat-with-your-data/" }
+            ],
+            tasks: [
+              { id: "t6-1", text: "Implementar histórico de conversa indexado por SessionId" },
+              { id: "t6-2", text: "Limitar tamanho do histórico para controlar contexto e custo" },
+              { id: "t6-3", text: "Adicionar etapa de Query Rewriting antes da busca vetorial" },
+              { id: "t6-4", text: "Explorar orquestração básica com Microsoft.SemanticKernel" }
+            ],
+            reviews: [
+              "Em 'Como faço isso no Linux?', o que exatamente é enviado para a busca vetorial?",
+              "Como você limita o histórico da sessão para não estourar tokens em conversas longas?",
+              "Comparando com o C# puro da Semana 5, o que o Semantic Kernel economizou e o que escondeu?"
+            ]
+          },
+          {
+            id: "w7",
+            num: 7,
+            title: "Busca Híbrida / Reranking e Entrega do Projeto 3",
+            summary: "Combinar busca por palavra-chave (BM25 / Full-Text) com busca vetorial e aplicar reranking com Cross-Encoder.",
+            reviewFile: "docs/reviews/semana-07.md",
+            resources: [
+              { id: "r7-anthropic-cr", type: "article", title: "Contextual Retrieval", source: "Anthropic Engineering", desc: "Como busca híbrida + reranking derrubam drasticamente falhas de RAG.", url: "https://www.anthropic.com/news/contextual-retrieval" },
+              { id: "r7-cohere", type: "docs", title: "Rerank Overview", source: "Cohere Docs", desc: "Por que um Cross-Encoder melhora tanto a precisão dos trechos enviados ao LLM.", url: "https://docs.cohere.com/docs/rerank-overview" },
+              { id: "r7-advrag", type: "course", title: "Building and Evaluating Advanced RAG Apps", source: "DeepLearning.AI", desc: "Técnicas avançadas de recuperação e ajustes finos de contexto.", url: "https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag/" }
+            ],
+            tasks: [
+              { id: "t7-1", text: "Adicionar busca híbrida (BM25/Full-Text + vetorial) ou etapa de Reranking" },
+              { id: "t7-2", text: "Testar códigos de erro exatos, siglas e nomes próprios" },
+              { id: "t7-3", text: "Medir impacto na latência vs. ganho de precisão" }
+            ],
+            reviews: [
+              "Você testou códigos de erro exatos para provar que a busca híbrida venceu a vetorial pura?",
+              "Qual foi o impacto de latência e o ganho de precisão justificou o custo extra?"
+            ]
+          }
+        ]
+      },
+      {
+        id: "m4",
+        num: 4,
+        title: "Avaliação, Observabilidade e Produção",
+        short: "Módulo 4: Evals e Produção",
+        weeksLabel: "Semanas 8–9",
+        hours: "16–20h",
+        objective: "Sair do protótipo que funciona na sua máquina para uma aplicação confiável, mensurável, segura e financeiramente viável.",
+        project: {
+          title: "Projeto 4 — Pipeline de Evals e Observabilidade",
+          stack: "xUnit, OpenTelemetry (.NET Aspire Dashboard ou Langfuse)",
+          summary: "Golden Dataset com 20–30 casos, avaliador LLM-as-a-Judge, traces completos, guardrails e relatório comparativo Antes vs. Depois.",
+          items: [
+            { id: "p4-1", text: "Montar Golden Dataset em JSON com 20 a 30 cenários (pergunta, resposta e arquivo esperado)" },
+            { id: "p4-2", text: "Criar suíte xUnit com LLM-as-a-Judge (notas 1–5 para Faithfulness e Answer Relevance)" },
+            { id: "p4-3", text: "Instrumentar traces (tempo de busca, tempo do LLM, chunks e custo estimado)" },
+            { id: "p4-4", text: "Implementar camada simples de Guardrail (Prompt Injection e mascaramento de CPF/e-mail)" },
+            { id: "p4-5", text: "Critério: relatório Markdown Antes vs. Depois comprovando 1 melhoria numérica real" },
+            { id: "p4-6", text: "Critério: dashboard local funcionando permitindo inspecionar o prompt exato" },
+            { id: "p4-7", text: "Critério: testes automatizados rodando no dotnet test" }
+          ]
+        },
+        weeks: [
+          {
+            id: "w8",
+            num: 8,
+            title: "Golden Dataset e Evals Automatizados",
+            summary: "Substituir testes no olhômetro pela tríade do RAG (Context Relevance, Faithfulness, Answer Relevance) com LLM-as-a-Judge.",
+            reviewFile: "docs/reviews/semana-08.md",
+            resources: [
+              { id: "r8-hamel", type: "article", title: "Your AI Product Needs Evals", source: "Hamel Husain", desc: "Guia definitivo para criar Golden Datasets confiáveis e sair do olhômetro.", url: "https://hamel.dev/blog/posts/evals/" },
+              { id: "r8-ragas", type: "docs", title: "Ragas — Available Metrics", source: "Ragas Docs", desc: "Referência para Context Precision/Recall, Faithfulness e Answer Relevancy.", url: "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/" },
+              { id: "r8-evaldlai", type: "course", title: "Evaluating and Debugging Generative AI", source: "DeepLearning.AI", desc: "Como comparar versões de prompts e modelos de forma objetiva.", url: "https://www.deeplearning.ai/short-courses/evaluating-debugging-generative-ai/" }
+            ],
+            tasks: [
+              { id: "t8-1", text: "Criar Golden Dataset com 20–30 casos (fáceis, difíceis e sem resposta na base)" },
+              { id: "t8-2", text: "Escrever prompt objetivo de LLM-as-a-Judge (escala 1–5) com temperature = 0" },
+              { id: "t8-3", text: "Rodar avaliação automatizada via xUnit (dotnet test)" },
+              { id: "t8-4", text: "Revisar manualmente 3 a 4 notas para checar concordância com o juiz" }
+            ],
+            reviews: [
+              "Seu Golden Dataset inclui perguntas sem resposta na base para testar a recusa?",
+              "O juiz usa critérios objetivos 1–5 e você validou algumas notas manualmente?",
+              "Rodando dotnet test duas vezes seguidas, os resultados variam muito (temperature = 0)?"
+            ]
+          },
+          {
+            id: "w9",
+            num: 9,
+            title: "Observabilidade, Guardrails e Entrega Final",
+            summary: "Tracing com OpenTelemetry/Aspire ou Langfuse, proteção básica contra Prompt Injection, mascaramento de PII e análise de custos.",
+            reviewFile: "docs/reviews/semana-09.md",
+            resources: [
+              { id: "r9-langfuse", type: "docs", title: "Langfuse Docs — Tracing & Prompts", source: "Langfuse", desc: "Observabilidade open-source para latência, custos e inspeção de chunks.", url: "https://langfuse.com/docs" },
+              { id: "r9-owasp", type: "docs", title: "OWASP Top 10 for LLM Applications", source: "OWASP", desc: "Leitura obrigatória sobre Prompt Injection e vazamento de dados sensíveis.", url: "https://genai.owasp.org/llm-top-10/" },
+              { id: "r9-yan", type: "article", title: "What We Learned from a Year of Building with LLMs", source: "O'Reilly · Eugene Yan et al.", desc: "Custos, latência, avaliação e armadilhas reais em produção.", url: "https://applied-llms.org/" },
+              { id: "r9-safety", type: "course", title: "Quality and Safety for LLM Applications", source: "DeepLearning.AI", desc: "Detecção de alucinações, desvios de resposta e guardrails básicos.", url: "https://www.deeplearning.ai/short-courses/quality-and-safety-for-llm-applications/" }
+            ],
+            tasks: [
+              { id: "t9-1", text: "Instrumentar traces com OpenTelemetry (.NET Aspire Dashboard ou Langfuse)" },
+              { id: "t9-2", text: "Implementar bloqueio básico de Prompt Injection e mascaramento de CPF/e-mail" },
+              { id: "t9-3", text: "Aplicar 1 melhoria real (ex.: chunk size ou busca híbrida) e medir novamente" },
+              { id: "t9-4", text: "Publicar relatório Markdown Antes vs. Depois no repositório" }
+            ],
+            reviews: [
+              "Em um único trace consigo ver pergunta, chunks, prompt exato e tempo de cada etapa?",
+              "O que acontece se um usuário enviar Prompt Injection ou um CPF antes de chegar ao LLM?",
+              "No relatório Antes vs. Depois, qual mudança trouxe o maior salto e qual não valeu a pena?"
+            ]
+          }
+        ]
+      }
+    ];
+
+    const FINAL_CRITERIA = [
+      { id: "fc-1", text: "Os 4 projetos executáveis localmente via dotnet run / docker-compose up" },
+      { id: "fc-2", text: "Histórico completo de Code Reviews semanais salvo em docs/reviews/" },
+      { id: "fc-3", text: "Relatório final comparando o baseline do RAG contra a versão otimizada (Golden Dataset)" }
+    ];
+
+    const TYPE_META = {
+      video: { label: "Vídeo", cls: "tag-red", icon: "▶" },
+      course: { label: "Curso", cls: "tag-purple", icon: "🎓" },
+      docs: { label: "Docs", cls: "tag-blue", icon: "📘" },
+      article: { label: "Artigo", cls: "tag-amber", icon: "📝" }
+    };
+
+    // State
+    let state = loadState();
+    let currentView = "dashboard"; // dashboard | m1..m4 | library | reviews | spiral
+    let activeWeekByModule = { m1: "w1", m2: "w3", m3: "w5", m4: "w8" };
+    let libFilter = { q: "", type: "all", mod: "all" };
+
+    function defaultState() {
+      return { checks: {}, notes: {}, notesUpdated: {}, theme: "dark" };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          checks: parsed.checks || {},
+          notes: parsed.notes || {},
+          notesUpdated: parsed.notesUpdated || {},
+          theme: parsed.theme || "dark"
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function toggleCheck(id) {
+      if (state.checks[id]) delete state.checks[id];
+      else state.checks[id] = true;
+      saveState();
+      renderAll();
+    }
+
+    function getWeekItemIds(week) {
+      return [
+        ...week.resources.map(r => r.id),
+        ...week.tasks.map(t => t.id)
+      ];
+    }
+
+    function getModuleItemIds(mod) {
+      const ids = [...mod.project.items.map(i => i.id)];
+      mod.weeks.forEach(w => ids.push(...getWeekItemIds(w)));
+      return ids;
+    }
+
+    function calcStats(ids) {
+      const total = ids.length;
+      const done = ids.filter(id => state.checks[id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return { done, total, pct };
+    }
+
+    function getGlobalStats() {
+      const allIds = [];
+      let totalRes = 0, doneRes = 0, doneWeeks = 0;
+      MODULES.forEach(m => {
+        allIds.push(...getModuleItemIds(m));
+        m.weeks.forEach(w => {
+          const wStats = calcStats(getWeekItemIds(w));
+          if (wStats.total > 0 && wStats.done === wStats.total) doneWeeks++;
+          totalRes += w.resources.length;
+          doneRes += w.resources.filter(r => state.checks[r.id]).length;
+        });
+      });
+      FINAL_CRITERIA.forEach(c => allIds.push(c.id));
+      return { ...calcStats(allIds), totalRes, doneRes, doneWeeks };
+    }
+
+    function getNextWeek() {
+      for (const m of MODULES) {
+        for (const w of m.weeks) {
+          const st = calcStats(getWeekItemIds(w));
+          if (st.done < st.total) return { mod: m, week: w, stats: st };
+        }
+      }
+      const lastMod = MODULES[MODULES.length - 1];
+      const lastWeek = lastMod.weeks[lastMod.weeks.length - 1];
+      return { mod: lastMod, week: lastWeek, stats: calcStats(getWeekItemIds(lastWeek)) };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const btn = document.getElementById("themeBtn");
+      btn.textContent = state.theme === "dark" ? "☀️ Claro" : "🌙 Escuro";
+    }
+
+    function navigate(view, weekId) {
+      currentView = view;
+      if (weekId && MODULES.some(m => m.id === view)) {
+        activeWeekByModule[view] = weekId;
+      }
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("open");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSidebar() {
+      const g = getGlobalStats();
+      const circ = 2 * Math.PI * 24;
+      const offset = circ * (1 - g.pct / 100);
+      document.getElementById("ringFg").setAttribute("stroke-dashoffset", offset.toFixed(2));
+      document.getElementById("ringPct").textContent = g.pct + "%";
+      document.getElementById("mobilePct").textContent = g.pct + "%";
+      document.getElementById("sidebarCounts").textContent = `${g.done} de ${g.total} concluídos`;
+
+      const nav = document.getElementById("sidebarNav");
+      const item = (id, icon, label, pill) => `
+        <button class="nav-item ${currentView === id ? "active" : ""}" onclick="navigate('${id}')">
+          <span class="nav-item-left"><span>${icon}</span><span class="nav-item-label">${label}</span></span>
+          ${pill || ""}
+        </button>
+      `;
+
+      let html = `<div class="nav-section">Painel</div>`;
+      html += item("dashboard", "📊", "Visão Geral", "");
+      html += item("library", "📚", "Biblioteca de Links", `<span class="nav-pill">${g.doneRes}/${g.totalRes}</span>`);
+      html += `<div class="nav-section">Módulos da Trilha</div>`;
+
+      MODULES.forEach(m => {
+        const st = calcStats(getModuleItemIds(m));
+        const pill = `<span class="nav-pill ${st.pct === 100 ? "done" : ""}">${st.pct}%</span>`;
+        html += item(m.id, `${m.num}️⃣`, m.short.replace(/^Módulo \d+:\s*/, ""), pill);
+      });
+
+      html += `<div class="nav-section">Acompanhamento</div>`;
+      html += item("reviews", "🧐", "Code Reviews", `<span class="nav-pill">${g.doneWeeks}/9</span>`);
+      html += item("spiral", "🌀", "Ciclo em Espiral", "");
+      nav.innerHTML = html;
+    }
+
+    function renderDashboard() {
+      const g = getGlobalStats();
+      const next = getNextWeek();
+      const allDone = g.pct === 100;
+
+      const modCards = MODULES.map(m => {
+        const st = calcStats(getModuleItemIds(m));
+        return `
+          <div class="module-card" onclick="navigate('${m.id}')">
+            <div class="module-card-top">
+              <div>
+                <span class="tag tag-blue">${m.weeksLabel} · ${m.hours}</span>
+                <h3>Módulo ${m.num}: ${m.title}</h3>
+              </div>
+              <span class="tag ${st.pct === 100 ? "tag-green" : st.pct > 0 ? "tag-purple" : ""}">${st.pct}%</span>
+            </div>
+            <p>${m.objective}</p>
+            <div class="progress-bar"><div class="progress-fill ${st.pct === 100 ? "done" : ""}" style="width:${st.pct}%"></div></div>
+            <div class="module-meta">
+              <span>${m.project.title.split("—")[0].trim()}</span>
+              <span>${st.done}/${st.total} itens</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const weekDots = MODULES.flatMap(m => m.weeks.map(w => {
+        const st = calcStats(getWeekItemIds(w));
+        const cls = st.pct === 100 ? "done" : st.pct > 0 ? "progress" : "";
+        const status = st.pct === 100 ? "Concluída" : st.pct > 0 ? "Em curso" : "Pendente";
+        return `
+          <div class="week-dot-card ${cls}" onclick="navigate('${m.id}', '${w.id}')" title="Semana ${w.num}: ${escapeHtml(w.title)}">
+            <div class="week-dot-num">SEM ${w.num}</div>
+            <div class="week-dot-pct">${st.pct}%</div>
+            <div class="week-dot-status">${status}</div>
+          </div>
+        `;
+      })).join("");
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Painel da Trilha</h1>
+            <p class="page-subtitle">Acompanhe sua evolução em Engenharia de IA Aplicada (LLMs e RAG) em C# / .NET com links diretos, projetos semanais e notas salvas no navegador.</p>
+          </div>
+          <button class="btn btn-primary" onclick="navigate('${next.mod.id}', '${next.week.id}')">
+            ${allDone ? "🎉 Revisar Trilha" : `▶ Ir para Semana ${next.week.num}`}
+          </button>
+        </div>
+
+        <div class="hero">
+          <div>
+            <div class="hero-badge">${allDone ? "Trilha Concluída" : `Foco Atual · ${next.mod.weeksLabel}`}</div>
+            <h2>${allDone ? "Parabéns! Todos os itens foram concluídos." : `Semana ${next.week.num}: ${next.week.title}`}</h2>
+            <p>${allDone ? "Você completou todos os módulos, recursos e projetos da trilha." : next.week.summary}</p>
+          </div>
+          <button class="btn" onclick="navigate('${next.mod.id}', '${next.week.id}')">Abrir checklist →</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Progresso Geral</span><span>🎯</span></div>
+            <div class="kpi-value">${g.pct}%</div>
+            <div class="kpi-hint">${g.done} de ${g.total} tarefas e recursos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Recursos Estudados</span><span>📚</span></div>
+            <div class="kpi-value">${g.doneRes}/${g.totalRes}</div>
+            <div class="kpi-hint">Vídeos, cursos, docs e artigos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Semanas Fechadas</span><span>📅</span></div>
+            <div class="kpi-value">${g.doneWeeks}/9</div>
+            <div class="kpi-hint">9 semanas · ~72 a 90 horas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Provedor Escolhido</span><span>⚡</span></div>
+            <div class="kpi-value" style="font-size:1.35rem;padding-top:4px;">Gemini API</div>
+            <div class="kpi-hint">Camada gratuita · C# / .NET</div>
+          </div>
+        </div>
+
+        <div class="section-title"><span>Linha do Tempo (9 Semanas)</span></div>
+        <div class="card" style="padding:16px;">
+          <div class="timeline">${weekDots}</div>
+        </div>
+
+        <div class="section-title" style="margin-top:24px;"><span>Módulos &amp; Projetos</span></div>
+        <div class="modules-grid">${modCards}</div>
+      `;
+    }
+
+    function copyText(text, label = "Copiado!") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(label);
+    }
+
+    function handleNoteInput(weekId, val) {
+      state.notes[weekId] = val;
+      const now = new Date();
+      state.notesUpdated[weekId] = now.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      saveState();
+      const meta = document.getElementById("noteMeta-" + weekId);
+      if (meta) meta.textContent = "Salvo automaticamente em " + state.notesUpdated[weekId];
+    }
+
+    function renderModule(modId) {
+      const mod = MODULES.find(m => m.id === modId);
+      const activeWeekId = activeWeekByModule[modId] || mod.weeks[0].id;
+      const week = mod.weeks.find(w => w.id === activeWeekId) || mod.weeks[0];
+      const modStats = calcStats(getModuleItemIds(mod));
+      const projStats = calcStats(mod.project.items.map(i => i.id));
+      const weekStats = calcStats(getWeekItemIds(week));
+      const reviewPrompt = `Faz o Code Review da Semana ${week.num} nos arquivos do Projeto ${mod.num} e salva o resultado em ${week.reviewFile}.`;
+
+      const tabs = mod.weeks.map(w => {
+        const wst = calcStats(getWeekItemIds(w));
+        return `
+          <button class="week-tab ${w.id === week.id ? "active" : ""}" onclick="navigate('${mod.id}', '${w.id}')">
+            <span>Semana ${w.num}</span>
+            <span class="nav-pill ${wst.pct === 100 ? "done" : ""}">${wst.pct}%</span>
+          </button>
+        `;
+      }).join("");
+
+      const resourceItems = week.resources.map(r => {
+        const checked = !!state.checks[r.id];
+        const tm = TYPE_META[r.type] || TYPE_META.docs;
+        return `
+          <div class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" id="${r.id}" ${checked ? "checked" : ""} onchange="toggleCheck('${r.id}')" />
+            <div class="check-body">
+              <label class="check-text" for="${r.id}">${escapeHtml(r.title)}</label>
+              <div class="check-desc">${escapeHtml(r.desc)}</div>
+              <div class="check-meta">
+                <span class="tag ${tm.cls}">${tm.icon} ${tm.label}</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(r.source)}</span>
+              </div>
+            </div>
+            <a class="ext-link" href="${r.url}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+          </div>
+        `;
+      }).join("");
+
+      const taskItems = week.tasks.map(t => {
+        const checked = !!state.checks[t.id];
+        return `
+          <div class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" id="${t.id}" ${checked ? "checked" : ""} onchange="toggleCheck('${t.id}')" />
+            <div class="check-body">
+              <label class="check-text" for="${t.id}">${escapeHtml(t.text)}</label>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const projectItems = mod.project.items.map(p => {
+        const checked = !!state.checks[p.id];
+        return `
+          <div class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" id="${p.id}" ${checked ? "checked" : ""} onchange="toggleCheck('${p.id}')" />
+            <div class="check-body">
+              <label class="check-text" for="${p.id}">${escapeHtml(p.text)}</label>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const reviewQuestions = week.reviews.map(q => `<li style="margin-bottom:8px;color:var(--text-secondary);font-size:0.86rem;">${escapeHtml(q)}</li>`).join("");
+      const noteVal = escapeHtml(state.notes[week.id] || "");
+      const noteTime = state.notesUpdated[week.id] ? "Salvo automaticamente em " + state.notesUpdated[week.id] : "Substitui o Google Keep — salvo localmente no navegador";
+
+      return `
+        <div class="page-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="tag tag-blue">Módulo ${mod.num}</span>
+              <span class="tag tag-purple">${mod.weeksLabel}</span>
+              <span class="tag">${mod.hours}</span>
+            </div>
+            <h1 class="page-title">${mod.title}</h1>
+            <p class="page-subtitle">${mod.objective}</p>
+          </div>
+          <div style="min-width:190px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;margin-bottom:6px;">
+              <span>Evolução do Módulo</span><span>${modStats.pct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill ${modStats.pct === 100 ? "done" : ""}" style="width:${modStats.pct}%"></div></div>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:5px;">${modStats.done} de ${modStats.total} itens concluídos</div>
+          </div>
+        </div>
+
+        <div class="week-tabs">${tabs}</div>
+
+        <div class="two-col">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📚 Materiais da Semana ${week.num}</div>
+                <span class="tag ${weekStats.pct === 100 ? "tag-green" : "tag-blue"}">${weekStats.done}/${weekStats.total} na semana</span>
+              </div>
+              <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">${week.summary}</p>
+              <div class="checklist">${resourceItems}</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">💻 Checklist Prático — Semana ${week.num}</div>
+              </div>
+              <div class="checklist">${taskItems}</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🗒️ Minhas Anotações (Semana ${week.num})</div>
+              </div>
+              <textarea class="notes-area" placeholder="Anote comandos, links extras, dúvidas para o Code Review, insights da semana..."
+                oninput="handleNoteInput('${week.id}', this.value)">${noteVal}</textarea>
+              <div class="notes-meta">
+                <span id="noteMeta-${week.id}">${noteTime}</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card project-box">
+              <div class="card-header" style="margin-bottom:10px;">
+                <div class="card-title">🚀 ${mod.project.title}</div>
+                <span class="tag ${projStats.pct === 100 ? "tag-green" : "tag-purple"}">${projStats.done}/${projStats.total}</span>
+              </div>
+              <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:8px;">${mod.project.summary}</p>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;"><strong>Stack:</strong> ${mod.project.stack}</div>
+              <div class="progress-bar sm" style="margin-bottom:14px;"><div class="progress-fill ${projStats.pct === 100 ? "done" : ""}" style="width:${projStats.pct}%"></div></div>
+              <div class="checklist">${projectItems}</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🧐 Code Review — Semana ${week.num}</div>
+              </div>
+              <ul style="padding-left:18px;margin-bottom:14px;">${reviewQuestions}</ul>
+              <div style="font-size:0.76rem;font-weight:700;color:var(--text-muted);">Prompt para sua conversa de Code Review:</div>
+              <div class="prompt-box">${escapeHtml(reviewPrompt)}</div>
+              <button class="btn btn-sm btn-primary" onclick='copyText(${JSON.stringify(reviewPrompt)}, "Prompt de Code Review copiado!")'>📋 Copiar prompt</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLibrary() {
+      const all = [];
+      MODULES.forEach(m => {
+        m.weeks.forEach(w => {
+          w.resources.forEach(r => all.push({ ...r, modId: m.id, modNum: m.num, weekNum: w.num }));
+        });
+      });
+
+      const filtered = all.filter(r => {
+        if (libFilter.type !== "all" && r.type !== libFilter.type) return false;
+        if (libFilter.mod !== "all" && r.modId !== libFilter.mod) return false;
+        if (libFilter.q) {
+          const hay = (r.title + " " + r.source + " " + r.desc).toLowerCase();
+          if (!hay.includes(libFilter.q.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      const cards = filtered.length ? filtered.map(r => {
+        const tm = TYPE_META[r.type] || TYPE_META.docs;
+        const done = !!state.checks[r.id];
+        return `
+          <div class="resource-card ${done ? "done" : ""}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="tag ${tm.cls}">${tm.icon} ${tm.label}</span>
+                <span class="tag">Módulo ${r.modNum} · Sem. ${r.weekNum}</span>
+              </div>
+              <h4>${escapeHtml(r.title)}</h4>
+              <p>${escapeHtml(r.desc)}</p>
+              <div style="font-size:0.76rem;color:var(--text-muted);margin-top:6px;">${escapeHtml(r.source)}</div>
+            </div>
+            <div class="resource-card-foot">
+              <button class="btn btn-sm" onclick="toggleCheck('${r.id}')">${done ? "✅ Concluído" : "○ Marcar feito"}</button>
+              <a class="ext-link" href="${r.url}" target="_blank" rel="noopener noreferrer">Acessar link ↗</a>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty" style="grid-column:1/-1;">Nenhum recurso encontrado com esse filtro.</div>`;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Biblioteca de Recursos</h1>
+            <p class="page-subtitle">Todos os cursos gratuitos, vídeo-aulas, documentações oficiais e artigos técnicos da trilha em um só lugar — sincronizados com o checklist.</p>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <input class="search-input" id="libSearch" type="search" placeholder="Buscar por título, fonte ou tema (ex.: Karpathy, Qdrant, Evals)..."
+            value="${escapeHtml(libFilter.q)}" oninput="updateLibFilter('q', this.value)" />
+          <select class="filter-select" onchange="updateLibFilter('type', this.value)">
+            <option value="all" ${libFilter.type === "all" ? "selected" : ""}>Todos os tipos</option>
+            <option value="video" ${libFilter.type === "video" ? "selected" : ""}>▶ Vídeo-aulas</option>
+            <option value="course" ${libFilter.type === "course" ? "selected" : ""}>🎓 Cursos</option>
+            <option value="docs" ${libFilter.type === "docs" ? "selected" : ""}>📘 Documentações</option>
+            <option value="article" ${libFilter.type === "article" ? "selected" : ""}>📝 Artigos</option>
+          </select>
+          <select class="filter-select" onchange="updateLibFilter('mod', this.value)">
+            <option value="all" ${libFilter.mod === "all" ? "selected" : ""}>Todos os módulos</option>
+            ${MODULES.map(m => `<option value="${m.id}" ${libFilter.mod === m.id ? "selected" : ""}>Módulo ${m.num}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="resources-grid">${cards}</div>
+      `;
+    }
+
+    function updateLibFilter(key, val) {
+      libFilter[key] = val;
+      const root = document.getElementById("viewRoot");
+      root.innerHTML = renderLibrary();
+      if (key === "q") {
+        const el = document.getElementById("libSearch");
+        if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+      }
+    }
+
+    function renderReviews() {
+      const rows = MODULES.flatMap(m => m.weeks.map(w => {
+        const wst = calcStats(getWeekItemIds(w));
+        const prompt = `Faz o Code Review da Semana ${w.num} nos arquivos do Projeto ${m.num} e salva o resultado em ${w.reviewFile}.`;
+        return `
+          <tr>
+            <td><strong>Semana ${w.num}</strong><div style="font-size:0.76rem;color:var(--text-muted);">Módulo ${m.num}</div></td>
+            <td>${escapeHtml(w.title)}</td>
+            <td><span class="code-inline">${w.reviewFile}</span></td>
+            <td><span class="tag ${wst.pct === 100 ? "tag-green" : wst.pct > 0 ? "tag-blue" : ""}">${wst.pct}%</span></td>
+            <td><button class="btn btn-sm" onclick='copyText(${JSON.stringify(prompt)}, "Prompt da Semana ${w.num} copiado!")'>📋 Copiar prompt</button></td>
+          </tr>
+        `;
+      })).join("");
+
+      const criteriaHtml = FINAL_CRITERIA.map(c => {
+        const checked = !!state.checks[c.id];
+        return `
+          <div class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" id="${c.id}" ${checked ? "checked" : ""} onchange="toggleCheck('${c.id}')" />
+            <div class="check-body"><label class="check-text" for="${c.id}">${escapeHtml(c.text)}</label></div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Code Reviews &amp; Conclusão</h1>
+            <p class="page-subtitle">Abra uma conversa separada no Antigravity e cole o prompt da semana para acionar a skill <span class="code-inline">ai-rag-code-reviewer</span> sem viés de implementação.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Agenda de Code Reviews (9 Semanas)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Semana</th>
+                  <th>Foco</th>
+                  <th>Arquivo</th>
+                  <th>Progresso</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🏁 Critérios Finais de Conclusão da Trilha</div></div>
+          <div class="checklist">${criteriaHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderSpiral() {
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Ciclo em Espiral</h1>
+            <p class="page-subtitle">Distribuição didática recomendada para evitar o <em>tutorial hell</em>: 20% conceito em vídeo/artigo, 20% documentação sob demanda e 60% prática em código.</p>
+          </div>
+        </div>
+
+        <div class="spiral-grid">
+          <div class="spiral-step">
+            <div class="step-num">1</div>
+            <h3 style="margin-bottom:6px;">Abertura (Curso / Vídeo curto)</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Assista apenas à aula do conceito da semana (ex.: <em>Structured Outputs</em> ou <em>Chunking</em>) para entender o porquê daquilo existir.</p>
+          </div>
+          <div class="spiral-step">
+            <div class="step-num">2</div>
+            <h3 style="margin-bottom:6px;">Mão na massa imediata</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Crie o projeto em C# e tente implementar o requisito mínimo no mesmo dia, mesmo que simples.</p>
+          </div>
+          <div class="spiral-step">
+            <div class="step-num">3</div>
+            <h3 style="margin-bottom:6px;">Documentação como consulta</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Abra a documentação oficial (Microsoft Learn, Gemini, Qdrant) para resolver problemas reais que surgirem — nunca para ler de ponta a ponta.</p>
+          </div>
+          <div class="spiral-step">
+            <div class="step-num">4</div>
+            <h3 style="margin-bottom:6px;">Revisão e Refatoração</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Ao final de cada semana, faça o Code Review na conversa separada para ajustar arquitetura, tratamento de erros, segurança e custos.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">💡 Regras de Ouro da Ementa</div></div>
+          <ul style="padding-left:20px;color:var(--text-secondary);font-size:0.9rem;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>Evite frameworks na primeira semana:</strong> comece entendendo o payload HTTP e as respostas puras antes de abstrações pesadas.</li>
+            <li><strong>Trate RAG como Engenharia de Dados:</strong> na maioria das falhas, o problema está na extração, chunking ou busca — não no LLM.</li>
+            <li><strong>Versione prompts como código:</strong> mantenha prompts em arquivos externos (<span class="code-inline">.txt</span> / <span class="code-inline">.md</span>) no Git e teste cada alteração.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderSidebar();
+      const root = document.getElementById("viewRoot");
+      if (currentView === "dashboard") root.innerHTML = renderDashboard();
+      else if (currentView === "library") root.innerHTML = renderLibrary();
+      else if (currentView === "reviews") root.innerHTML = renderReviews();
+      else if (currentView === "spiral") root.innerHTML = renderSpiral();
+      else root.innerHTML = renderModule(currentView);
+    }
+
+    // Events
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "progresso-trilha-ia-dotnet.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Backup JSON exportado!");
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          state = {
+            checks: data.checks || {},
+            notes: data.notes || {},
+            notesUpdated: data.notesUpdated || {},
+            theme: data.theme || state.theme
+          };
+          saveState();
+          applyTheme();
+          renderAll();
+          toast("Backup importado com sucesso!");
+        } catch {
+          toast("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Tem certeza que deseja apagar todo o progresso e anotações salvas neste navegador?")) {
+        state = { checks: {}, notes: {}, notesUpdated: {}, theme: state.theme };
+        saveState();
+        renderAll();
+        toast("Progresso zerado.");
+      }
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("overlay").classList.add("open");
+    });
+
+    document.getElementById("overlay").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("open");
+    });
+
+    // Init
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
